@@ -39,6 +39,7 @@ import {
 	normalizeHeader,
 	prepareExcelForUpload,
 } from "./data/template-utils";
+import { getApiErrorFallback } from "./api-error-fallback";
 
 // ============================================================
 // API
@@ -112,10 +113,16 @@ export async function api<T = unknown>(
 
 		if (!res.ok) {
 			const contentType = res.headers.get("content-type");
-			let message = "API error";
+
+			const fallbackMessage = getApiErrorFallback(
+				res.status,
+				endpoint,
+				options.method
+			);
 
 			if (contentType?.includes("application/json")) {
-				const data = await res.json();
+				const data = await res.json().catch(() => null);
+
 				if (
 					(endpoint.endsWith("/samplesheet") ||
 						/assays\/[^/]+\/experiments$/.test(endpoint)) &&
@@ -123,10 +130,18 @@ export async function api<T = unknown>(
 				) {
 					throw new TableImportError(data);
 				}
-				throw new Error(getApiErrorMessage(data));
+
+				const apiMessage = data ? getApiErrorMessage(data) : null;
+
+				throw new ApiError(
+					apiMessage && apiMessage !== "API error"
+						? apiMessage
+						: fallbackMessage,
+					res.status
+				);
 			}
 
-			throw new ApiError(message, res.status);
+			throw new ApiError(fallbackMessage, res.status);
 		}
 
 		const contentType = res.headers.get("content-type");
