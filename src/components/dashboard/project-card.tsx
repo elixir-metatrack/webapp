@@ -48,7 +48,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { Badge } from "../ui/badge";
 import { cn } from "@/lib/utils";
 import { useQueries } from "@tanstack/react-query";
-import { getProjectStorageStatistics } from "#/lib/api-keycloak";
+import {
+	getProjectMembers,
+	getProjectStorageStatistics,
+} from "#/lib/api-keycloak";
 import { formatStorage } from "#/lib/data/project-metrics";
 import { PROJECT_ROLES } from "#/lib/data/roles";
 
@@ -62,6 +65,7 @@ interface DataTableProps {
 const COLUMN_TOOLTIPS: Record<string, string> = {
 	name: "Short title for the project.",
 	role: "Your role in the project. This determines what actions you can perform.",
+	members: "Number of members associated with the project.",
 	description:
 		"Description of the sample (example: Staphylococcus aureus isolated from blood culture.)",
 	sampleCount: "Number of samples associated with the project.",
@@ -99,12 +103,28 @@ export function ProjectsDataTable({
 		})),
 	});
 
+	const membersQueries = useQueries({
+		queries: projectIds.map((projectId) => ({
+			queryKey: ["projectMembers", projectId],
+			queryFn: () => getProjectMembers(projectId),
+			staleTime: 60_000,
+		})),
+	});
+
 	const storageStatsByProjectId = React.useMemo(
 		() =>
 			new Map(
 				projectIds.map((projectId, index) => [projectId, storageQueries[index]])
 			),
 		[projectIds.join(","), storageQueries]
+	);
+
+	const membersByProjectId = React.useMemo(
+		() =>
+			new Map(
+				projectIds.map((projectId, index) => [projectId, membersQueries[index]])
+			),
+		[projectIds.join(","), membersQueries]
 	);
 
 	const { rootProjects, childrenByParent } = React.useMemo(() => {
@@ -196,6 +216,27 @@ export function ProjectsDataTable({
 						{PROJECT_ROLES[role].label}
 					</Badge>
 				);
+			},
+		},
+		{
+			id: "members",
+			accessorFn: (project) => {
+				if (project.id == null) return 0;
+
+				return membersByProjectId.get(String(project.id))?.data?.length ?? 0;
+			},
+			header: ({ column }) => (
+				<DataTableColumnHeader column={column} title="Members" />
+			),
+			cell: ({ row }) => {
+				if (row.original.id == null) return "-";
+
+				const query = membersByProjectId.get(String(row.original.id));
+
+				if (query?.isPending) return "Loading...";
+				if (query?.isError) return "-";
+
+				return query?.data?.length ?? 0;
 			},
 		},
 		{

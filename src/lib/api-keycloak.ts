@@ -240,6 +240,10 @@ export async function deleteProject(projectId: string): Promise<void> {
 	});
 }
 
+export async function getProjectMembers(projectId: string): Promise<Member[]> {
+	return api<Member[]>(`projects/${projectId}/members`);
+}
+
 // ============================================================
 // Sub-Projects
 // ============================================================
