@@ -126,7 +126,9 @@ export interface Project {
 	role?: "VIEWER" | "EDITOR" | "ADMIN" | "OWNER";
 }
 
-export type InvitationRole = "VIEWER" | "EDITOR" | "ADMIN";
+export const INVITATION_ROLES = ["ADMIN", "EDITOR", "VIEWER"] as const;
+
+export type InvitationRole = (typeof INVITATION_ROLES)[number];
 
 export type DeliveryStatus =
 	| "NOT_ATTEMPTED"
