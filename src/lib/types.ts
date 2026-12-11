@@ -301,3 +301,47 @@ export type NotificationPage = {
 	total: number;
 	unreadCount: number;
 };
+
+export type ReadRole = "SINGLE" | "FORWARD" | "REVERSE";
+
+export interface ManifestEntry {
+	relativePath: string;
+	sampleName: string;
+	assayId: string;
+	sizeBytes: number;
+	sha256: string;
+	readRole?: ReadRole;
+}
+
+export interface ManifestEditorEntry extends ManifestEntry {
+	id: string;
+}
+
+export interface BatchEntryReport {
+	relativePath?: string;
+	status?: string;
+	bytesTransferred?: number;
+	attempts?: number;
+	error?: string | null;
+}
+
+export interface UploadBatchReport {
+	batchId: string;
+	status: string;
+	sftpUsername?: string;
+	sftpHost?: string;
+	sftpPort?: number;
+	expiresAt?: string;
+	entries?: BatchEntryReport[];
+}
+
+export interface RegisterUploadBatchInput {
+	projectId: string;
+	manifest: File;
+	sshPublicKey: string;
+}
+
+export interface BatchResourceInput {
+	projectId: string;
+	batchId: string;
+}

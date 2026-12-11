@@ -44,6 +44,7 @@ import { IconMicroscope, IconTestPipe, IconSitemap } from "@tabler/icons-react";
 import { useUser } from "#/hooks/use-user";
 import { VocabulariesDialog } from "#/components/vocabulariesDialog";
 import { DeleteAlertButton } from "#/components/delete-alert-button";
+import { ProjectBatchUploadAction } from "#/components/upload-batches/upload-batches-button";
 
 export const Route = createFileRoute("/projects/$projectId")({
 	component: RouteComponent,
@@ -134,6 +135,8 @@ function RouteComponent() {
 		return <div>Sample not found</div>;
 	}
 
+	const canUpload = ["OWNER", "ADMIN", "EDITOR"].includes(project.role ?? "");
+
 	const dynamicColumns: ColumnDef<Sample>[] =
 		samples.length > 0 && samples[0]
 			? Object.keys(samples[0])
@@ -143,6 +146,8 @@ function RouteComponent() {
 						header: key.charAt(0).toUpperCase() + key.slice(1),
 					}))
 			: [];
+
+	console.log("Assays:", assays);
 
 	return (
 		<div className="w-full min-w-0">
@@ -375,6 +380,13 @@ function RouteComponent() {
 							<UserRoundCog className="mr-1 size-4" />
 							Manage Members
 						</Button>
+
+						<ProjectBatchUploadAction
+							projectId={projectId}
+							canUpload={canUpload}
+							samples={samples}
+							assays={assays}
+						/>
 					</div>
 				</Card>
 

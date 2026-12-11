@@ -26,6 +26,7 @@ import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
 import { Route as ProjectsMyProfileRouteImport } from './routes/projects/my-profile'
 import { Route as ProjectsNotificationsRouteImport } from './routes/projects/notifications'
+import { Route as ProjectsProjectIdUploadBatchesBatchIdRouteImport } from './routes/projects/$projectId_.upload-batches.$batchId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -112,6 +113,12 @@ const ProjectsNotificationsRoute = ProjectsNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => ProjectsRouteRoute,
 } as any)
+const ProjectsProjectIdUploadBatchesBatchIdRoute =
+  ProjectsProjectIdUploadBatchesBatchIdRouteImport.update({
+    id: '/$projectId_/upload-batches/$batchId',
+    path: '/$projectId/upload-batches/$batchId',
+    getParentRoute: () => ProjectsRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByFullPath {
   '/about/': typeof AboutIndexRoute
   '/help-and-support/': typeof HelpAndSupportIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/projects/$projectId/upload-batches/$batchId': typeof ProjectsProjectIdUploadBatchesBatchIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,6 +157,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutIndexRoute
   '/help-and-support': typeof HelpAndSupportIndexRoute
   '/projects': typeof ProjectsIndexRoute
+  '/projects/$projectId/upload-batches/$batchId': typeof ProjectsProjectIdUploadBatchesBatchIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,6 +178,7 @@ export interface FileRoutesById {
   '/about/': typeof AboutIndexRoute
   '/help-and-support/': typeof HelpAndSupportIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/projects/$projectId_/upload-batches/$batchId': typeof ProjectsProjectIdUploadBatchesBatchIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/help-and-support/'
     | '/projects/'
+    | '/projects/$projectId/upload-batches/$batchId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/help-and-support'
     | '/projects'
+    | '/projects/$projectId/upload-batches/$batchId'
   id:
     | '__root__'
     | '/'
@@ -227,6 +239,7 @@ export interface FileRouteTypes {
     | '/about/'
     | '/help-and-support/'
     | '/projects/'
+    | '/projects/$projectId_/upload-batches/$batchId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -366,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsNotificationsRouteImport
       parentRoute: typeof ProjectsRouteRoute
     }
+    '/projects/$projectId_/upload-batches/$batchId': {
+      id: '/projects/$projectId_/upload-batches/$batchId'
+      path: '/$projectId/upload-batches/$batchId'
+      fullPath: '/projects/$projectId/upload-batches/$batchId'
+      preLoaderRoute: typeof ProjectsProjectIdUploadBatchesBatchIdRouteImport
+      parentRoute: typeof ProjectsRouteRoute
+    }
   }
 }
 
@@ -374,6 +394,7 @@ interface ProjectsRouteRouteChildren {
   ProjectsMyProfileRoute: typeof ProjectsMyProfileRoute
   ProjectsNotificationsRoute: typeof ProjectsNotificationsRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
+  ProjectsProjectIdUploadBatchesBatchIdRoute: typeof ProjectsProjectIdUploadBatchesBatchIdRoute
 }
 
 const ProjectsRouteRouteChildren: ProjectsRouteRouteChildren = {
@@ -381,6 +402,8 @@ const ProjectsRouteRouteChildren: ProjectsRouteRouteChildren = {
   ProjectsMyProfileRoute: ProjectsMyProfileRoute,
   ProjectsNotificationsRoute: ProjectsNotificationsRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
+  ProjectsProjectIdUploadBatchesBatchIdRoute:
+    ProjectsProjectIdUploadBatchesBatchIdRoute,
 }
 
 const ProjectsRouteRouteWithChildren = ProjectsRouteRoute._addFileChildren(
