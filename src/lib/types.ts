@@ -110,6 +110,14 @@ export interface SearchRealmUsersResponse {
 	hasMore: boolean;
 }
 
+export interface OrganizationSuggestion {
+	rorId: string;
+	name: string;
+	acronyms: string[];
+	city: string | null;
+	country: string | null;
+}
+
 export interface Project {
 	id?: string;
 	name: string;
@@ -121,6 +129,7 @@ export interface Project {
 	modifiedOn?: string;
 	parentProjectId?: number | null;
 	dataOwningOrganization?: string;
+	dataOwningOrganizationRorId?: string | null;
 	detailedDescription?: string;
 	comments?: string;
 	role?: "VIEWER" | "EDITOR" | "ADMIN" | "OWNER";

@@ -23,6 +23,7 @@ import { createInvestigation } from "@/lib/api-keycloak";
 import type { Project } from "@/lib/types";
 import { toastError, toastSuccess } from "#/lib/toast";
 import { COLUMN_TOOLTIPS } from "#/lib/data/column_tooltips";
+import { OrganizationInput } from "./organization-input";
 
 const renderTooltip = (key: keyof typeof COLUMN_TOOLTIPS) => {
 	const tooltip = COLUMN_TOOLTIPS[key];
@@ -53,6 +54,9 @@ export function AddProjectDialog() {
 	const [description, setDescription] = useState("");
 	const [detailedDescription, setDetailedDescription] = useState("");
 	const [dataOwningOrganization, setDataOwningOrganization] = useState("");
+	const [organizationRorId, setOrganizationRorId] = useState<string | null>(
+		null
+	);
 	const [comments, setComments] = useState("");
 	const [open, setOpen] = useState(false);
 
@@ -63,6 +67,7 @@ export function AddProjectDialog() {
 		setDescription("");
 		setDetailedDescription("");
 		setDataOwningOrganization("");
+		setOrganizationRorId(null);
 		setComments("");
 	};
 
@@ -99,6 +104,7 @@ export function AddProjectDialog() {
 			description,
 			detailedDescription,
 			dataOwningOrganization,
+			dataOwningOrganizationRorId: organizationRorId,
 			comments,
 		});
 	};
@@ -154,12 +160,15 @@ export function AddProjectDialog() {
 									{renderTooltip("dataOwningOrganization")}
 								</div>
 
-								<Input
+								<OrganizationInput
 									id="dataOwningOrganization"
 									placeholder="Organization responsible for the data"
-									value={dataOwningOrganization}
-									onChange={(e) => setDataOwningOrganization(e.target.value)}
-									required
+									name={dataOwningOrganization}
+									rorId={organizationRorId}
+									onChange={(organization, rorId) => {
+										setDataOwningOrganization(organization);
+										setOrganizationRorId(rorId);
+									}}
 								/>
 							</div>
 

@@ -6,6 +6,7 @@ import type {
 	InvitationRole,
 	Member,
 	NotificationPage,
+	OrganizationSuggestion,
 	PresignDownloadRequest,
 	PresignDownloadResponse,
 	PresignUploadRequest,
@@ -225,6 +226,8 @@ export async function updateProject(
 		description?: string;
 		detailedDescription?: string;
 		dataOwningOrganization?: string;
+		// an empty string removes the ROR ID
+		dataOwningOrganizationRorId?: string;
 		comments?: string;
 	}
 ) {
@@ -232,6 +235,14 @@ export async function updateProject(
 		method: "PATCH",
 		body: JSON.stringify(data),
 	});
+}
+
+export async function searchOrganizations(
+	query: string
+): Promise<OrganizationSuggestion[]> {
+	return api<OrganizationSuggestion[]>(
+		`organizations/search?q=${encodeURIComponent(query.trim())}`
+	);
 }
 
 export async function deleteProject(projectId: string): Promise<void> {

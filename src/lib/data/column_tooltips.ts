@@ -9,7 +9,7 @@ export const COLUMN_TOOLTIPS: Record<string, string> = {
 	sampleCount: "Number of samples associated with the project.",
 
 	dataOwningOrganization:
-		"Organization responsible for the ownership and management of the project's data.",
+		"Organization responsible for the ownership and management of the project's data. Pick a suggestion to link it to its ROR record, or type any other name.",
 
 	detailedDescription:
 		"Detailed information about the project with other relevant details.",

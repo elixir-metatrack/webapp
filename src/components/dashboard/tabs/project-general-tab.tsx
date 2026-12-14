@@ -16,6 +16,7 @@ import type { Project } from "@/lib/types";
 
 import { toastError, toastSuccess } from "#/lib/toast";
 import { COLUMN_TOOLTIPS } from "#/lib/data/column_tooltips";
+import { OrganizationInput } from "../organization-input";
 
 type ProjectGeneralTabProps = {
 	project: Project;
@@ -31,6 +32,9 @@ export function ProjectGeneralTab({ project }: ProjectGeneralTabProps) {
 	);
 	const [dataOwningOrganization, setDataOwningOrganization] = useState(
 		project.dataOwningOrganization ?? ""
+	);
+	const [organizationRorId, setOrganizationRorId] = useState(
+		project.dataOwningOrganizationRorId ?? null
 	);
 	const [comments, setComments] = useState(project.comments ?? "");
 
@@ -65,6 +69,7 @@ export function ProjectGeneralTab({ project }: ProjectGeneralTabProps) {
 				description,
 				detailedDescription,
 				dataOwningOrganization,
+				dataOwningOrganizationRorId: organizationRorId ?? "",
 				comments,
 			}),
 		onSuccess: () => {
@@ -110,12 +115,15 @@ export function ProjectGeneralTab({ project }: ProjectGeneralTabProps) {
 						{renderTooltip("dataOwningOrganization")}
 					</div>
 
-					<Input
+					<OrganizationInput
 						id="data-owning-organization"
-						value={dataOwningOrganization}
-						onChange={(e) => setDataOwningOrganization(e.target.value)}
 						placeholder="Organization responsible for the data"
-						required
+						name={dataOwningOrganization}
+						rorId={organizationRorId}
+						onChange={(organization, rorId) => {
+							setDataOwningOrganization(organization);
+							setOrganizationRorId(rorId);
+						}}
 					/>
 				</div>
 

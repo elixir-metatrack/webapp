@@ -315,6 +315,16 @@ function RouteComponent() {
 										>
 											{project.dataOwningOrganization || "Not specified"}
 										</p>
+										{project.dataOwningOrganizationRorId && (
+											<a
+												href={project.dataOwningOrganizationRorId}
+												target="_blank"
+												rel="noreferrer"
+												className="text-muted-foreground text-xs underline underline-offset-2"
+											>
+												{project.dataOwningOrganizationRorId}
+											</a>
+										)}
 									</div>
 								</CardContent>
 							</Card>
