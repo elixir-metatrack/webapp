@@ -3,6 +3,9 @@ import { keycloak } from "./keycloak";
 import type {
 	Assay,
 	CreateSample,
+	EnaSampleDetail,
+	EnaSampleFilter,
+	EnaSamplePage,
 	InvitationRole,
 	Member,
 	NotificationPage,
@@ -947,6 +950,27 @@ export async function getProjectStorageStatistics(
 	projectId: string
 ): Promise<StorageStats> {
 	return api<StorageStats>(`projects/${projectId}/statistics/storage`);
+}
+
+// ============================================================
+// ENA
+// ============================================================
+
+export async function searchEnaSamples(
+	filter: EnaSampleFilter,
+	page: number
+): Promise<EnaSamplePage> {
+	const params = new URLSearchParams({ page: String(page) });
+	for (const [name, value] of Object.entries(filter)) {
+		if (value) params.set(name, value);
+	}
+	return api<EnaSamplePage>(`ena/samples?${params}`);
+}
+
+export async function getEnaSample(
+	accession: string
+): Promise<EnaSampleDetail> {
+	return api<EnaSampleDetail>(`ena/samples/${encodeURIComponent(accession)}`);
 }
 
 // ============================================================

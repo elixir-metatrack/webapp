@@ -301,3 +301,46 @@ export type NotificationPage = {
 	total: number;
 	unreadCount: number;
 };
+
+// ENA
+
+export interface EnaSampleFilter {
+	q?: string;
+	taxId?: string;
+	country?: string;
+	fromYear?: string;
+	toYear?: string;
+}
+
+export interface EnaSampleSummary {
+	accession: string;
+	secondaryAccession: string | null;
+	title: string | null;
+	taxId: number | null;
+	scientificName: string | null;
+	country: string | null;
+	collectionYear: number | null;
+	host: string | null;
+	strain: string | null;
+	centerName: string | null;
+}
+
+export interface EnaSamplePage {
+	items: EnaSampleSummary[];
+	page: number;
+	size: number;
+	totalElements: number;
+	totalPages: number;
+}
+
+export interface EnaSampleDetail {
+	accession: string;
+	secondaryAccession: string | null;
+	title: string | null;
+	taxId: number | null;
+	scientificName: string | null;
+	checklist: string | null;
+	centerName: string | null;
+	brokerName: string | null;
+	attributes: Record<string, string>;
+}

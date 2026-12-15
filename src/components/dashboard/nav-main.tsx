@@ -53,7 +53,7 @@ export function NavMain({
 									<SidebarMenuButton
 										asChild
 										tooltip={item.title}
-										isActive={location.pathname === `/projects${item.url}`}
+										isActive={location.pathname === item.url}
 										className="flex-none hover:bg-neutral-300"
 									>
 										<Link to={`${item.url}`}>

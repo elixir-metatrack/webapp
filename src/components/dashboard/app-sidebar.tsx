@@ -8,6 +8,7 @@ import {
 	IconMessageDots,
 	IconMessageQuestion,
 	IconRocket,
+	IconWorldSearch,
 } from "@tabler/icons-react";
 
 import { NavMain } from "@/components/dashboard/nav-main";
@@ -51,6 +52,11 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
 
 	const data = {
 		navPlatform: [
+			{
+				title: "Search ENA",
+				url: "/projects/ena-search",
+				icon: IconWorldSearch,
+			},
 			{
 				title: "About",
 				url: "/about",

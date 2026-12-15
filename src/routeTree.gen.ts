@@ -24,6 +24,7 @@ import { Route as AboutIndexRouteImport } from './routes/about/index'
 import { Route as HelpAndSupportIndexRouteImport } from './routes/help-and-support/index'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects/$projectId'
+import { Route as ProjectsEnaSearchRouteImport } from './routes/projects/ena-search'
 import { Route as ProjectsMyProfileRouteImport } from './routes/projects/my-profile'
 import { Route as ProjectsNotificationsRouteImport } from './routes/projects/notifications'
 
@@ -102,6 +103,11 @@ const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   path: '/$projectId',
   getParentRoute: () => ProjectsRouteRoute,
 } as any)
+const ProjectsEnaSearchRoute = ProjectsEnaSearchRouteImport.update({
+  id: '/ena-search',
+  path: '/ena-search',
+  getParentRoute: () => ProjectsRouteRoute,
+} as any)
 const ProjectsMyProfileRoute = ProjectsMyProfileRouteImport.update({
   id: '/my-profile',
   path: '/my-profile',
@@ -126,6 +132,7 @@ export interface FileRoutesByFullPath {
   '/silent-check-sso': typeof SilentCheckSsoRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
+  '/projects/ena-search': typeof ProjectsEnaSearchRoute
   '/projects/my-profile': typeof ProjectsMyProfileRoute
   '/projects/notifications': typeof ProjectsNotificationsRoute
   '/about/': typeof AboutIndexRoute
@@ -144,6 +151,7 @@ export interface FileRoutesByTo {
   '/silent-check-sso': typeof SilentCheckSsoRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
+  '/projects/ena-search': typeof ProjectsEnaSearchRoute
   '/projects/my-profile': typeof ProjectsMyProfileRoute
   '/projects/notifications': typeof ProjectsNotificationsRoute
   '/about': typeof AboutIndexRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/silent-check-sso': typeof SilentCheckSsoRoute
   '/terms-of-use': typeof TermsOfUseRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
+  '/projects/ena-search': typeof ProjectsEnaSearchRoute
   '/projects/my-profile': typeof ProjectsMyProfileRoute
   '/projects/notifications': typeof ProjectsNotificationsRoute
   '/about/': typeof AboutIndexRoute
@@ -185,6 +194,7 @@ export interface FileRouteTypes {
     | '/silent-check-sso'
     | '/terms-of-use'
     | '/projects/$projectId'
+    | '/projects/ena-search'
     | '/projects/my-profile'
     | '/projects/notifications'
     | '/about/'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/silent-check-sso'
     | '/terms-of-use'
     | '/projects/$projectId'
+    | '/projects/ena-search'
     | '/projects/my-profile'
     | '/projects/notifications'
     | '/about'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '/silent-check-sso'
     | '/terms-of-use'
     | '/projects/$projectId'
+    | '/projects/ena-search'
     | '/projects/my-profile'
     | '/projects/notifications'
     | '/about/'
@@ -352,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsProjectIdRouteImport
       parentRoute: typeof ProjectsRouteRoute
     }
+    '/projects/ena-search': {
+      id: '/projects/ena-search'
+      path: '/ena-search'
+      fullPath: '/projects/ena-search'
+      preLoaderRoute: typeof ProjectsEnaSearchRouteImport
+      parentRoute: typeof ProjectsRouteRoute
+    }
     '/projects/my-profile': {
       id: '/projects/my-profile'
       path: '/my-profile'
@@ -371,6 +390,7 @@ declare module '@tanstack/react-router' {
 
 interface ProjectsRouteRouteChildren {
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRoute
+  ProjectsEnaSearchRoute: typeof ProjectsEnaSearchRoute
   ProjectsMyProfileRoute: typeof ProjectsMyProfileRoute
   ProjectsNotificationsRoute: typeof ProjectsNotificationsRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
@@ -378,6 +398,7 @@ interface ProjectsRouteRouteChildren {
 
 const ProjectsRouteRouteChildren: ProjectsRouteRouteChildren = {
   ProjectsProjectIdRoute: ProjectsProjectIdRoute,
+  ProjectsEnaSearchRoute: ProjectsEnaSearchRoute,
   ProjectsMyProfileRoute: ProjectsMyProfileRoute,
   ProjectsNotificationsRoute: ProjectsNotificationsRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
