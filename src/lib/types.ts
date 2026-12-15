@@ -301,3 +301,42 @@ export type NotificationPage = {
 	total: number;
 	unreadCount: number;
 };
+
+// ENA
+
+export interface EnaChecklist {
+	id: string;
+	name: string;
+}
+
+export type EnaRequirement = "MANDATORY" | "RECOMMENDED" | "OPTIONAL";
+
+export interface EnaReadinessAction {
+	field: string;
+	requirement: EnaRequirement;
+	problem: "MISSING" | "INVALID" | "PLACEHOLDER";
+	blocking: boolean;
+	property: string | null;
+	hint: string;
+	description: string | null;
+	sampleCount: number;
+	exampleSamples: string[];
+}
+
+export interface EnaReadinessReport {
+	checklistId: string;
+	checklistName: string;
+	sampleCount: number;
+	readySampleCount: number;
+	score: number;
+	coverage: { requirement: EnaRequirement; filled: number; total: number }[];
+	actions: EnaReadinessAction[];
+	samples: {
+		id: string;
+		name: string;
+		score: number;
+		ready: boolean;
+		blockingFields: string[];
+	}[];
+	warnings: string[];
+}

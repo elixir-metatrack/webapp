@@ -21,6 +21,7 @@ import { formatDateToYMD, NON_VIEWED_COLUMNS } from "@/lib/utils";
 import { DownloadTemplateButton } from "@/components/dashboard/download-template-button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useEffect, useState } from "react";
+import { EnaReadiness } from "@/components/dashboard/ena-readiness";
 import { AssayTable } from "@/components/dashboard/assayTable";
 import { AddAssayDialog } from "@/components/dashboard/add-assay";
 import { Button } from "@/components/ui/button";
@@ -40,7 +41,12 @@ import {
 	UserRound,
 	UserRoundCog,
 } from "lucide-react";
-import { IconMicroscope, IconTestPipe, IconSitemap } from "@tabler/icons-react";
+import {
+	IconClipboardCheck,
+	IconMicroscope,
+	IconTestPipe,
+	IconSitemap,
+} from "@tabler/icons-react";
 import { useUser } from "#/hooks/use-user";
 import { VocabulariesDialog } from "#/components/vocabulariesDialog";
 import { DeleteAlertButton } from "#/components/delete-alert-button";
@@ -415,6 +421,14 @@ function RouteComponent() {
 											Sub-Projects
 										</TabsTrigger>
 									)}
+
+									<TabsTrigger
+										value="ena-readiness"
+										className="text-lg font-semibold text-gray-500 [&_svg:not([class*='size-'])]:size-5"
+									>
+										<IconClipboardCheck />
+										ENA Readiness
+									</TabsTrigger>
 								</TabsList>
 
 								<div className="flex items-center gap-2">
@@ -534,6 +548,10 @@ function RouteComponent() {
 									/>
 								</TabsContent>
 							)}
+
+							<TabsContent value="ena-readiness">
+								<EnaReadiness key={projectId} projectId={projectId} />
+							</TabsContent>
 						</CardContent>
 					</Tabs>
 				</Card>

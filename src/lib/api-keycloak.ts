@@ -3,6 +3,8 @@ import { keycloak } from "./keycloak";
 import type {
 	Assay,
 	CreateSample,
+	EnaChecklist,
+	EnaReadinessReport,
 	InvitationRole,
 	Member,
 	NotificationPage,
@@ -947,6 +949,23 @@ export async function getProjectStorageStatistics(
 	projectId: string
 ): Promise<StorageStats> {
 	return api<StorageStats>(`projects/${projectId}/statistics/storage`);
+}
+
+// ============================================================
+// ENA
+// ============================================================
+
+export async function getEnaChecklists(): Promise<EnaChecklist[]> {
+	return api<EnaChecklist[]>("ena/checklists");
+}
+
+export async function getEnaReadiness(
+	projectId: string,
+	checklist: string
+): Promise<EnaReadinessReport> {
+	return api<EnaReadinessReport>(
+		`projects/${projectId}/ena-readiness?checklist=${encodeURIComponent(checklist)}`
+	);
 }
 
 // ============================================================
