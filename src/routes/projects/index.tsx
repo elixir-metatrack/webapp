@@ -12,6 +12,7 @@ import { useState } from "react";
 import type { Project } from "@/lib/types";
 import { EditProjectDialog } from "@/components/dashboard/edit-project-dialog";
 import { SectionCards } from "#/components/dashboard/section-cards";
+import { ContextualHelpSheet } from "#/components/dashboard/contextual-help-sheet";
 
 export const Route = createFileRoute("/projects/")({
 	component: RouteComponent,
@@ -65,6 +66,7 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-2">
+			<ContextualHelpSheet section="create-project" />
 			<SiteHeader
 				items={[
 					{

@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import { useState } from "react";
 import {
 	BookOpen,
 	ChevronLeft,
@@ -10,195 +9,56 @@ import {
 	X,
 } from "lucide-react";
 
-import beforeYouStart from "@/content/get-started/01-before-you-start.md?raw";
-import login from "@/content/get-started/02-login.md?raw";
+import {
+	isDocumentationSectionId,
+	sections,
+	type DocumentationSectionId,
+} from "@/content/get-started/sections";
+
+import { MarkdownContent } from "@/components/documentation/markdown-content";
+
+type GetStartedSearch = {
+	section?: DocumentationSectionId;
+};
 
 export const Route = createFileRoute("/get-started")({
+	validateSearch: (search: Record<string, unknown>): GetStartedSearch => {
+		return {
+			section: isDocumentationSectionId(search.section)
+				? search.section
+				: undefined,
+		};
+	},
 	component: RouteComponent,
 });
 
-const sections = [
-	{
-		id: "before-you-start",
-		title: "Before you start",
-		content: beforeYouStart,
-	},
-	{
-		id: "login",
-		title: "Log in to MetaTrack",
-		content: login,
-	},
-	{
-		id: "create-project",
-		title: "Create a project",
-		content: "",
-	},
-	{
-		id: "register-samples",
-		title: "Register samples",
-		content: "",
-	},
-	{
-		id: "manage-metadata",
-		title: "Manage sample metadata",
-		content: "",
-	},
-	{
-		id: "upload-data",
-		title: "Upload sequencing data",
-		content: "",
-	},
-	{
-		id: "collaborators",
-		title: "Invite collaborators",
-		content: "",
-	},
-	{
-		id: "share-archive",
-		title: "Share and archive",
-		content: "",
-	},
-];
-
-type MarkdownImageProps = {
-	src?: string;
-	alt?: string;
-};
-
-function MarkdownImage({ src, alt }: MarkdownImageProps) {
-	const [isExpanded, setIsExpanded] = useState(false);
-
-	useEffect(() => {
-		if (!isExpanded) return;
-
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === "Escape") {
-				setIsExpanded(false);
-			}
-		};
-
-		document.addEventListener("keydown", handleKeyDown);
-
-		return () => {
-			document.removeEventListener("keydown", handleKeyDown);
-		};
-	}, [isExpanded]);
-
-	if (!src) return null;
-
-	return (
-		<>
-			<figure className="my-6">
-				<img
-					src={src}
-					alt={alt || ""}
-					onClick={() => setIsExpanded(true)}
-					className="mx-auto w-full max-w-xl cursor-zoom-in rounded-xl border transition-opacity hover:opacity-90"
-					loading="lazy"
-				/>
-
-				{alt && (
-					<figcaption className="text-muted-foreground mt-2 text-center text-sm">
-						{alt}
-					</figcaption>
-				)}
-			</figure>
-
-			{isExpanded && (
-				<div
-					role="dialog"
-					aria-modal="true"
-					aria-label={alt || "Expanded image"}
-					className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
-					onClick={() => setIsExpanded(false)}
-				>
-					<button
-						type="button"
-						onClick={() => setIsExpanded(false)}
-						aria-label="Close expanded image"
-						className="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
-					>
-						<X className="size-6" />
-					</button>
-
-					<img
-						src={src}
-						alt={alt || ""}
-						className="max-h-[90vh] max-w-[95vw] rounded-lg object-contain shadow-2xl"
-						onClick={(event) => event.stopPropagation()}
-					/>
-				</div>
-			)}
-		</>
-	);
-}
-
-const components: Components = {
-	h1: ({ children }) => (
-		<h1 className="mb-5 text-3xl font-bold tracking-tight">{children}</h1>
-	),
-	h2: ({ children }) => (
-		<h2 className="mt-10 mb-4 scroll-mt-24 border-b pb-2 text-xl font-semibold">
-			{children}
-		</h2>
-	),
-	h3: ({ children }) => (
-		<h3 className="mt-7 mb-3 text-lg font-semibold">{children}</h3>
-	),
-	p: ({ children, node }) => {
-		const imageCount =
-			node?.children?.filter(
-				(child) => child.type === "element" && child.tagName === "img"
-			).length ?? 0;
-
-		if (imageCount >= 2) {
-			return (
-				<div className="my-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-					{children}
-				</div>
-			);
-		}
-
-		return <p className="text-muted-foreground mb-4 leading-7">{children}</p>;
-	},
-	ul: ({ children }) => (
-		<ul className="text-muted-foreground mb-5 ml-6 list-disc space-y-2">
-			{children}
-		</ul>
-	),
-	ol: ({ children }) => (
-		<ol className="text-muted-foreground mb-5 ml-6 list-decimal space-y-2">
-			{children}
-		</ol>
-	),
-	li: ({ children }) => <li className="pl-1">{children}</li>,
-	a: ({ href, children }) => (
-		<a href={href} className="text-primary underline underline-offset-4">
-			{children}
-		</a>
-	),
-	hr: () => <hr className="border-border my-8" />,
-	input: ({ checked }) => (
-		<input
-			type="checkbox"
-			checked={checked}
-			readOnly
-			className="accent-primary mr-2"
-		/>
-	),
-	strong: ({ children }) => (
-		<strong className="text-foreground font-semibold">{children}</strong>
-	),
-	img: MarkdownImage,
-};
-
 function RouteComponent() {
 	const [sidebarOpen, setSidebarOpen] = useState(false);
-	const [activeSectionIndex, setActiveSectionIndex] = useState(0);
 
-	const activeSection = sections[activeSectionIndex];
+	const { section } = Route.useSearch();
+	const navigate = Route.useNavigate();
+
+	const activeSectionIndex = Math.max(
+		0,
+		sections.findIndex((item) => item.id === section)
+	);
+
+	const activeSection = sections[activeSectionIndex]!;
 	const previousSection = sections[activeSectionIndex - 1];
 	const nextSection = sections[activeSectionIndex + 1];
+
+	const setActiveSectionIndex = (index: number) => {
+		const next = sections[index];
+
+		if (!next) return;
+
+		void navigate({
+			search: (prev) => ({
+				...prev,
+				section: next.id,
+			}),
+		});
+	};
 
 	return (
 		<div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
@@ -306,11 +166,7 @@ function RouteComponent() {
 					</div>
 
 					{/* Markdown content */}
-					<article className="max-w-none">
-						<ReactMarkdown components={components}>
-							{activeSection.content}
-						</ReactMarkdown>
-					</article>
+					<MarkdownContent content={activeSection.content} />
 
 					{/* Next chapter */}
 					<div className="mt-12 flex items-center justify-between border-t pt-6">
