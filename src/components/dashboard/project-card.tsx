@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-table";
 import type {
 	ColumnDef,
+	ColumnSizingState,
 	ExpandedState,
 	SortingState,
 } from "@tanstack/react-table";
@@ -95,6 +96,32 @@ export function ProjectsDataTable({
 		.filter((project) => project.id != null)
 		.map((project) => String(project.id));
 
+	const tableContainerRef = React.useRef<HTMLDivElement>(null);
+
+	const [columnSizing, setColumnSizing] = React.useState<ColumnSizingState>({});
+
+	const [containerWidth, setContainerWidth] = React.useState(0);
+
+	const columnsInitialized = React.useRef(false);
+
+	const [columnMinSizes, setColumnMinSizes] = React.useState<
+		Record<string, number>
+	>({});
+
+	React.useEffect(() => {
+		const container = tableContainerRef.current;
+
+		if (!container) return;
+
+		const observer = new ResizeObserver(() => {
+			setContainerWidth(container.clientWidth);
+		});
+
+		observer.observe(container);
+
+		return () => observer.disconnect();
+	}, []);
+
 	const storageQueries = useQueries({
 		queries: projectIds.map((projectId) => ({
 			queryKey: ["project-storage-statistics", projectId],
@@ -153,8 +180,7 @@ export function ProjectsDataTable({
 		{
 			accessorKey: "name",
 			size: 250,
-			minSize: 250,
-			maxSize: 250,
+			maxSize: 1000,
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Title" className="pl-9" />
 			),
@@ -220,6 +246,8 @@ export function ProjectsDataTable({
 		},
 		{
 			id: "members",
+			size: 300,
+			maxSize: 300,
 			accessorFn: (project) => {
 				if (project.id == null) return 0;
 
@@ -242,14 +270,13 @@ export function ProjectsDataTable({
 		{
 			accessorKey: "description",
 			size: 300,
-			minSize: 300,
 			maxSize: 300,
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Description" />
 			),
 			cell: ({ row }) => (
 				<div
-					className="max-w-[300px] truncate"
+					className="w-full min-w-0 truncate"
 					title={row.original.description || ""}
 				>
 					{row.original.description || "-"}
@@ -258,6 +285,7 @@ export function ProjectsDataTable({
 		},
 		{
 			accessorKey: "sampleCount",
+			size: 300,
 			header: ({ column }) => (
 				<DataTableColumnHeader column={column} title="Samples in Project" />
 			),
@@ -266,6 +294,7 @@ export function ProjectsDataTable({
 
 		{
 			id: "experimentFiles",
+			size: 300,
 			accessorFn: (project) => {
 				if (project.id == null) return 0;
 
@@ -317,6 +346,7 @@ export function ProjectsDataTable({
 		{
 			id: "actions",
 			enableHiding: false,
+			enableResizing: false,
 			cell: ({ row }) => {
 				const project = row.original;
 
@@ -366,7 +396,29 @@ export function ProjectsDataTable({
 
 	const table = useReactTable({
 		data: rootProjects,
-		columns,
+		columns: columns.map((column) => {
+			const columnId =
+				column.id ??
+				("accessorKey" in column ? String(column.accessorKey) : "");
+
+			const minSize = columnMinSizes[columnId];
+
+			if (minSize === undefined) return column;
+
+			return {
+				...column,
+				minSize,
+				maxSize: Math.max(minSize, column.maxSize ?? 1000),
+			};
+		}),
+		enableColumnResizing: true,
+		columnResizeMode: "onChange",
+		onColumnSizingChange: setColumnSizing,
+
+		defaultColumn: {
+			size: 150,
+			maxSize: 1000,
+		},
 		getRowId: (project, index) =>
 			project.id != null ? String(project.id) : `project-${index}`,
 		getSubRows: (project) => childrenByParent.get(String(project.id)),
@@ -382,6 +434,7 @@ export function ProjectsDataTable({
 			sorting,
 			globalFilter: globalFilter.trim(),
 			expanded: isSearching ? searchExpanded : expanded,
+			columnSizing,
 		},
 		onExpandedChange: isSearching ? setSearchExpanded : setExpanded,
 		onSortingChange: setSorting,
@@ -393,8 +446,104 @@ export function ProjectsDataTable({
 		getPaginationRowModel: getPaginationRowModel(),
 	});
 
+	const visibleColumnIds = table
+		.getVisibleLeafColumns()
+		.map((column) => column.id)
+		.join("|");
+
+	React.useLayoutEffect(() => {
+		const container = tableContainerRef.current;
+
+		if (!container) return;
+
+		const calculateMinSizes = () => {
+			const minSizes: Record<string, number> = {};
+
+			const headers =
+				container.querySelectorAll<HTMLElement>("[data-column-id]");
+
+			headers.forEach((header) => {
+				const columnId = header.dataset.columnId;
+
+				const content = header.querySelector<HTMLElement>(
+					"[data-column-header-content]"
+				);
+
+				if (!columnId || !content) return;
+
+				const styles = window.getComputedStyle(header);
+
+				const paddingLeft = parseFloat(styles.paddingLeft) || 0;
+				const paddingRight = parseFloat(styles.paddingRight) || 0;
+
+				const resizeHandleWidth = table.getColumn(columnId)?.getCanResize()
+					? 10
+					: 0;
+
+				minSizes[columnId] = Math.ceil(
+					content.getBoundingClientRect().width +
+						paddingLeft +
+						Math.max(paddingRight, resizeHandleWidth + 4)
+				);
+			});
+
+			setColumnMinSizes((previous) =>
+				JSON.stringify(previous) === JSON.stringify(minSizes)
+					? previous
+					: minSizes
+			);
+		};
+
+		calculateMinSizes();
+
+		const observer = new ResizeObserver(calculateMinSizes);
+
+		container
+			.querySelectorAll("[data-column-header-content]")
+			.forEach((element) => observer.observe(element));
+
+		return () => observer.disconnect();
+	}, [table, visibleColumnIds]);
+
+	React.useEffect(() => {
+		if (
+			!containerWidth ||
+			!Object.keys(columnMinSizes).length ||
+			columnsInitialized.current
+		)
+			return;
+
+		const visibleColumns = table.getVisibleLeafColumns();
+		const resizableColumns = visibleColumns.filter((column) =>
+			column.getCanResize()
+		);
+
+		const totalSize = table.getTotalSize();
+		const remainingSpace = containerWidth - totalSize;
+
+		if (remainingSpace > 0 && resizableColumns.length > 0) {
+			const extraPerColumn = remainingSpace / resizableColumns.length;
+
+			const newSizing: ColumnSizingState = {};
+
+			resizableColumns.forEach((column) => {
+				newSizing[column.id] = Math.min(
+					column.getSize() + extraPerColumn,
+					column.columnDef.maxSize ?? Number.MAX_SAFE_INTEGER
+				);
+			});
+
+			setColumnSizing((previous) => ({
+				...previous,
+				...newSizing,
+			}));
+		}
+
+		columnsInitialized.current = true;
+	}, [containerWidth, table, columnMinSizes]);
+
 	return (
-		<div className="space-y-4">
+		<div className="w-full min-w-0 space-y-4">
 			<div className="flex items-center justify-between space-x-4">
 				<Input
 					placeholder="Filter projects..."
@@ -409,18 +558,36 @@ export function ProjectsDataTable({
 				<AddProjectDialog />
 			</div>
 
-			<div className="rounded-md border">
-				<Table className="w-full table-fixed">
+			<div
+				ref={tableContainerRef}
+				className="w-full min-w-0 overflow-x-auto rounded-md border"
+			>
+				<Table
+					className="min-w-full table-fixed"
+					style={{
+						width: table.getTotalSize(),
+					}}
+				>
 					<TableHeader className="bg-muted sticky top-0">
 						{table.getHeaderGroups().map((headerGroup) => (
 							<TableRow key={headerGroup.id}>
 								{headerGroup.headers.map((header) => (
 									<TableHead
 										key={header.id}
-										className={header.id === "name" ? "pl-7" : ""}
+										data-column-id={header.column.id}
+										style={{
+											width: header.getSize(),
+										}}
+										className={cn(
+											"group relative",
+											header.id === "name" && "pl-7"
+										)}
 									>
 										{header.isPlaceholder ? null : (
-											<div className="flex items-center gap-1">
+											<div
+												data-column-header-content
+												className="flex w-max shrink-0 items-center gap-1 whitespace-nowrap"
+											>
 												<Tooltip>
 													<TooltipTrigger asChild>
 														<div>
@@ -435,6 +602,24 @@ export function ProjectsDataTable({
 													</TooltipContent>
 												</Tooltip>
 											</div>
+										)}
+
+										{header.column.getCanResize() && (
+											<div
+												onMouseDown={header.getResizeHandler()}
+												onTouchStart={header.getResizeHandler()}
+												onDoubleClick={() => header.column.resetSize()}
+												onClick={(event) => event.stopPropagation()}
+												className={cn(
+													"absolute top-0 right-0 z-10 h-full w-2.5",
+													"cursor-col-resize touch-none select-none",
+													"after:absolute after:top-0 after:right-0",
+													"after:h-full after:w-0.5",
+													"after:bg-border after:transition-colors",
+													"hover:after:bg-primary",
+													header.column.getIsResizing() && "after:bg-primary"
+												)}
+											/>
 										)}
 									</TableHead>
 								))}
