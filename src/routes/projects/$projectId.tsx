@@ -39,15 +39,43 @@ import {
 	SquarePen,
 	UserRound,
 	UserRoundCog,
+	type LucideIcon,
 } from "lucide-react";
 import { IconMicroscope, IconTestPipe, IconSitemap } from "@tabler/icons-react";
 import { useUser } from "#/hooks/use-user";
 import { VocabulariesDialog } from "#/components/vocabulariesDialog";
 import { DeleteAlertButton } from "#/components/delete-alert-button";
+import { Separator } from "#/components/ui/separator";
 
 export const Route = createFileRoute("/projects/$projectId")({
 	component: RouteComponent,
 });
+
+function ProjectInfoItem({
+	icon: Icon,
+	label,
+	value,
+}: {
+	icon: LucideIcon;
+	label: string;
+	value: string | number | null | undefined;
+}) {
+	return (
+		<div className="flex min-w-0 items-center gap-3">
+			<div className="bg-muted/70 text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg border">
+				<Icon className="size-6" />
+			</div>
+
+			<div className="min-w-0 space-y-0.5">
+				<p className="text-muted-foreground text-xs">{label}</p>
+
+				<p className="text-sm font-semibold break-words">
+					{value ?? "Not specified"}
+				</p>
+			</div>
+		</div>
+	);
+}
 
 function RouteComponent() {
 	const { projectId } = Route.useParams();
@@ -59,6 +87,7 @@ function RouteComponent() {
 	>("general");
 	const [showDetailedDescription, setShowDetailedDescription] = useState(false);
 	const [showComments, setShowComments] = useState(false);
+	const [showProjectDetails, setShowProjectDetails] = useState(true);
 
 	const handleAssayClick = (assayId: string) => {
 		setActiveTab("experiments");
@@ -164,217 +193,205 @@ function RouteComponent() {
 				]}
 			/>
 			<div className="space-y-6 p-4">
-				<Card className="grid grid-cols-1 gap-2 rounded-2xl border shadow-sm lg:grid-cols-[minmax(0,1fr)_220px]">
-					<CardHeader className="pb-2">
-						<div className="flex flex-wrap items-center gap-3">
-							<CardTitle className="text-2xl font-bold tracking-tight break-words">
-								{project.name}
-							</CardTitle>
+				<Card className="gap-0 rounded-xl py-0 shadow-sm">
+					{/* Project header */}
+					<CardHeader className="gap-3 px-4 py-3">
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							{/* Project title */}
+							<div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+								<CardTitle className="text-xl font-semibold tracking-tight break-words">
+									{project.name}
+								</CardTitle>
 
-							{project.parentProjectId && (
-								<Badge
-									variant="secondary"
-									className="rounded-full px-3 py-1 text-xs font-medium"
+								{project.parentProjectId && (
+									<Badge variant="secondary" className="rounded-full text-xs">
+										Sub-project
+										{parentProject && (
+											<>
+												{" of "}
+
+												<Link
+													to="/projects/$projectId"
+													params={{
+														projectId: String(parentProject.id),
+													}}
+													className="underline underline-offset-4"
+												>
+													{parentProject.name}
+												</Link>
+											</>
+										)}
+									</Badge>
+								)}
+							</div>
+
+							{/* Project actions */}
+							<div className="flex flex-wrap items-center gap-2">
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => openEditProjectDialog("general")}
 								>
-									Sub-project
-									{parentProject && (
-										<>
-											{" of "}
-											<Link
-												to="/projects/$projectId"
-												params={{ projectId: String(parentProject.id) }}
-												className="underline underline-offset-4"
-											>
-												{parentProject.name}
-											</Link>
-										</>
-									)}
-								</Badge>
-							)}
+									<SquarePen className="size-4" />
+									<span className="hidden sm:inline">Edit Project</span>
+								</Button>
+
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={() => openEditProjectDialog("members")}
+								>
+									<UserRoundCog className="size-4" />
+									<span className="hidden sm:inline">Manage Members</span>
+								</Button>
+
+								<div className="bg-border mx-1 h-6 w-px" />
+
+								<Button
+									size="icon"
+									variant="ghost"
+									className="size-8"
+									onClick={() => setShowProjectDetails((prev) => !prev)}
+									aria-expanded={showProjectDetails}
+									aria-controls="project-details"
+									aria-label={
+										showProjectDetails
+											? "Collapse project details"
+											: "Expand project details"
+									}
+									title={
+										showProjectDetails
+											? "Collapse project details"
+											: "Expand project details"
+									}
+								>
+									<ChevronDown
+										className={`size-5 transition-transform duration-200 ${
+											showProjectDetails ? "rotate-180" : ""
+										}`}
+									/>
+								</Button>
+							</div>
+						</div>
+
+						<Separator />
+
+						{/* Project summary - always visible */}
+						<div className="xl:divide-border grid grid-cols-2 gap-y-3 sm:grid-cols-3 xl:grid-cols-5 xl:divide-x">
+							<div className="xl:pr-4">
+								<ProjectInfoItem
+									icon={Database}
+									label="Samples"
+									value={samples.length}
+								/>
+							</div>
+
+							<div className="xl:px-4">
+								<ProjectInfoItem
+									icon={FileText}
+									label="Experiments"
+									value={assays.length}
+								/>
+							</div>
+
+							<div className="xl:px-4">
+								<ProjectInfoItem
+									icon={UserRound}
+									label="Project owner"
+									value={project.ownerUsername}
+								/>
+							</div>
+
+							<div className="xl:px-4">
+								<ProjectInfoItem
+									icon={Building2}
+									label="Data owning organization"
+									value={project.dataOwningOrganization || "Not specified"}
+								/>
+							</div>
+
+							<div className="xl:pl-4">
+								<ProjectInfoItem
+									icon={CalendarDays}
+									label="Created on"
+									value={formatDateToYMD(project.createdOn)}
+								/>
+							</div>
 						</div>
 					</CardHeader>
 
-					<CardContent className="space-y-5 lg:col-start-1 lg:row-start-2">
-						{/* Description */}
-						<div className="space-y-2">
-							<div className="flex items-center gap-2 text-sm font-medium">
-								<FileText className="text-muted-foreground size-4" />
-								Description
-							</div>
+					{/* Expandable project details */}
+					<div
+						id="project-details"
+						inert={!showProjectDetails}
+						aria-hidden={!showProjectDetails}
+						className={`grid transition-[grid-template-rows,opacity] duration-200 ease-in-out ${
+							showProjectDetails
+								? "grid-rows-[1fr] opacity-100"
+								: "grid-rows-[0fr] opacity-0"
+						}`}
+					>
+						<div className="min-h-0 overflow-hidden">
+							<CardContent className="space-y-3 border-t px-4 py-3">
+								{/* Description */}
+								<div className="space-y-1">
+									<div className="flex items-center gap-2 text-sm font-medium">
+										<FileText className="text-muted-foreground size-4" />
+										Description
+									</div>
 
-							<p className="text-primary text-sm leading-6 break-words whitespace-pre-wrap">
-								{project.description || "No description provided."}
-							</p>
-						</div>
+									<p className="text-muted-foreground text-sm leading-relaxed break-words whitespace-pre-wrap">
+										{project.description || "No description provided."}
+									</p>
+								</div>
 
-						{/* Detailed description */}
-						{project.detailedDescription && (
-							<Card
-								className={`shadow-none transition-colors ${
-									showDetailedDescription
-										? "border-primary/30 bg-muted"
-										: "border-border bg-muted/30 hover:bg-muted"
-								}`}
-							>
-								<CardContent
-									className={showDetailedDescription ? "p-4" : "p-1"}
-								>
-									<button
-										type="button"
-										onClick={() => setShowDetailedDescription((prev) => !prev)}
-										className="flex w-full items-center gap-2 text-left text-sm"
-										aria-expanded={showDetailedDescription}
+								{/* Detailed description */}
+								{project.detailedDescription && (
+									<details
+										className="group bg-muted/30 rounded-md border"
+										open={showDetailedDescription}
+										onToggle={(event) =>
+											setShowDetailedDescription(event.currentTarget.open)
+										}
 									>
-										{showDetailedDescription ? (
-											<ChevronUp className="text-primary size-4 shrink-0" />
-										) : (
-											<ChevronDown className="text-primary size-4 shrink-0" />
-										)}
+										<summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium">
+											<FileText className="text-muted-foreground size-4" />
 
-										<FileText className="text-primary size-4 shrink-0" />
-										<span>Detailed description</span>
-									</button>
+											<span className="flex-1">Detailed description</span>
 
-									{showDetailedDescription && (
-										<p className="border-border/70 text-primary mt-3 border-t pt-3 text-sm leading-6 break-words whitespace-pre-wrap">
+											<ChevronDown className="text-muted-foreground size-4 transition-transform group-open:rotate-180" />
+										</summary>
+
+										<p className="text-muted-foreground mx-3 border-t py-3 text-sm leading-relaxed break-words whitespace-pre-wrap">
 											{project.detailedDescription}
 										</p>
-									)}
-								</CardContent>
-							</Card>
-						)}
+									</details>
+								)}
 
-						{/* Project statistics */}
-						<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-							<Card className="border-border bg-muted/30 shadow-none">
-								<CardContent className="p-4">
-									<div className="text-muted-foreground mb-3 flex items-center gap-2 text-sm">
-										<Database className="size-4" />
-										<span>Samples</span>
-									</div>
-
-									<p className="text-2xl font-semibold tracking-tight">
-										{samples.length}
-									</p>
-
-									<p className="text-muted-foreground mt-1 text-xs">
-										Total samples
-									</p>
-								</CardContent>
-							</Card>
-
-							<Card className="border-border bg-muted/30 shadow-none">
-								<CardContent className="p-4">
-									<div className="text-muted-foreground mb-3 flex items-center gap-2 text-sm">
-										<CalendarDays className="size-4" />
-										<span>Created on</span>
-									</div>
-
-									<p className="text-lg font-semibold tracking-tight">
-										{formatDateToYMD(project.createdOn)}
-									</p>
-								</CardContent>
-							</Card>
-						</div>
-
-						{/* Project owner and organization */}
-						<div className="grid grid-cols-1 gap-3 border-t pt-4 sm:grid-cols-2">
-							<Card className="border-border bg-muted/30 shadow-none">
-								<CardContent className="flex items-center gap-3 p-4">
-									<div className="bg-background flex size-11 shrink-0 items-center justify-center rounded-full border">
-										<UserRound className="text-primary size-5" />
-									</div>
-
-									<div className="min-w-0 flex-1 space-y-1">
-										<p className="text-muted-foreground mb-3 text-sm">
-											Project owner
-										</p>
-										<p className="text-base font-semibold break-words">
-											{project.ownerUsername}
-										</p>
-									</div>
-								</CardContent>
-							</Card>
-
-							<Card className="border-border bg-muted/30 shadow-none">
-								<CardContent className="flex items-center gap-3 p-4">
-									<div className="bg-background flex size-11 shrink-0 items-center justify-center rounded-full border">
-										<Building2 className="text-primary size-5" />
-									</div>
-
-									<div className="min-w-0 flex-1 space-y-1">
-										<p className="text-muted-foreground mb-3 text-sm">
-											Data owning organization
-										</p>
-										<p
-											className={`text-base break-words ${
-												project.dataOwningOrganization
-													? "font-semibold"
-													: "text-muted-foreground text-sm italic"
-											}`}
-										>
-											{project.dataOwningOrganization || "Not specified"}
-										</p>
-									</div>
-								</CardContent>
-							</Card>
-						</div>
-
-						{/* Comments */}
-						{project.comments && (
-							<Card
-								className={`shadow-none transition-colors ${
-									showComments
-										? "border-primary/30 bg-muted"
-										: "border-border bg-muted/30 hover:bg-muted"
-								}`}
-							>
-								<CardContent className={showComments ? "py-4" : "p-1"}>
-									<button
-										type="button"
-										onClick={() => setShowComments((prev) => !prev)}
-										className="flex w-full items-center gap-2 text-left text-sm"
-										aria-expanded={showComments}
+								{/* Comments */}
+								{project.comments && (
+									<details
+										className="group bg-muted/30 rounded-md border"
+										open={showComments}
+										onToggle={(event) =>
+											setShowComments(event.currentTarget.open)
+										}
 									>
-										{showComments ? (
-											<ChevronUp className="text-primary size-4 shrink-0" />
-										) : (
-											<ChevronDown className="text-primary size-4 shrink-0" />
-										)}
+										<summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-medium">
+											<MessageSquare className="text-muted-foreground size-4" />
 
-										<MessageSquare className="text-primary size-4 shrink-0" />
-										<span>Comments</span>
-									</button>
+											<span className="flex-1">Comments</span>
 
-									{showComments && (
-										<p className="text-primary border-border/70 mt-3 border-t pt-3 text-sm leading-6 break-words whitespace-pre-wrap">
+											<ChevronDown className="text-muted-foreground size-4 transition-transform group-open:rotate-180" />
+										</summary>
+
+										<p className="text-muted-foreground mx-3 border-t py-3 text-sm leading-relaxed break-words whitespace-pre-wrap">
 											{project.comments}
 										</p>
-									)}
-								</CardContent>
-							</Card>
-						)}
-					</CardContent>
-
-					<div className="flex flex-col gap-3 px-6 pb-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center lg:border-l lg:py-6">
-						<Button
-							size="lg"
-							className="w-full justify-start rounded-xl"
-							onClick={() => openEditProjectDialog("general")}
-						>
-							<SquarePen className="mr-1 size-4" />
-							Edit Project
-						</Button>
-
-						<Button
-							size="lg"
-							variant="outline"
-							className="w-full justify-start rounded-xl"
-							onClick={() => openEditProjectDialog("members")}
-						>
-							<UserRoundCog className="mr-1 size-4" />
-							Manage Members
-						</Button>
+									</details>
+								)}
+							</CardContent>
+						</div>
 					</div>
 				</Card>
 
