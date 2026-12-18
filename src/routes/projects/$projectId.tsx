@@ -31,7 +31,6 @@ import { Badge } from "@/components/ui/badge";
 import {
 	CalendarDays,
 	ChevronDown,
-	ChevronUp,
 	Database,
 	FileText,
 	Building2,
